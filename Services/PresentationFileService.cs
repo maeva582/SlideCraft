@@ -165,6 +165,9 @@ public static class PresentationFileService
                     new XAttribute("fontSize", XmlConvert.ToString(text.FontSize)),
                     new XAttribute("fontFamily", text.FontFamily ?? "Segoe UI"),
                     new XAttribute("fontWeight", text.FontWeight ?? "Normal"),
+                    new XAttribute("fontStyle", text.FontStyle ?? "Normal"),
+                    new XAttribute("textDecoration", text.TextDecoration ?? "None"),
+                    new XAttribute("textAlignment", text.TextAlignment ?? "Left"),
                     new XAttribute("foreground", text.Foreground ?? "#1F2937"),
                     new XElement("Body", text.Text ?? string.Empty));
                 return element;
@@ -424,6 +427,10 @@ public static class PresentationFileService
                     FontSize = ReadDouble(element, "fontSize", 24),
                     FontFamily = ReadString(element, "fontFamily", "Segoe UI"),
                     FontWeight = ReadString(element, "fontWeight", "Normal"),
+                    // Absents des anciens fichiers .scraft : valeurs par défaut.
+                    FontStyle = ReadString(element, "fontStyle", "Normal"),
+                    TextDecoration = ReadString(element, "textDecoration", "None"),
+                    TextAlignment = ReadString(element, "textAlignment", "Left"),
                     Foreground = ReadString(element, "foreground", "#1F2937")
                 };
                 LoadCommon(element, text);

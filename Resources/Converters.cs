@@ -67,3 +67,23 @@ public class InverseBooleanToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
     }
 }
+
+/// <summary>
+/// Vrai si la valeur est égale au paramètre (comparaison de texte).
+/// Utilisé par les boutons d'alignement du ruban : le bouton « Center »
+/// est enfoncé quand l'alignement du texte sélectionné vaut "Center".
+/// </summary>
+public class EqualsParameterConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        return string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.Ordinal);
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        // Le bouton ne modifie jamais la valeur directement : c'est la
+        // commande SetTextAlignmentCommand qui s'en charge.
+        return Binding.DoNothing;
+    }
+}

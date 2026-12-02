@@ -153,6 +153,14 @@ public class MainViewModel : ObservableObject
         SetForegroundCommand = new RelayCommand(SetForeground, _ => SelectedElement is TextElement);
         SetFillCommand = new RelayCommand(SetFill, _ => SelectedElement is ShapeElement);
 
+        // Ruban Home : mise en forme du texte sélectionné.
+        ToggleBoldCommand = new RelayCommand(_ => ToggleBold(), _ => SelectedElement is TextElement);
+        ToggleItalicCommand = new RelayCommand(_ => ToggleItalic(), _ => SelectedElement is TextElement);
+        ToggleUnderlineCommand = new RelayCommand(_ => ToggleUnderline(), _ => SelectedElement is TextElement);
+        SetTextAlignmentCommand = new RelayCommand(SetTextAlignment, _ => SelectedElement is TextElement);
+        GrowFontCommand = new RelayCommand(_ => ChangeFontSize(+1), _ => SelectedElement is TextElement);
+        ShrinkFontCommand = new RelayCommand(_ => ChangeFontSize(-1), _ => SelectedElement is TextElement);
+
         UndoCommand = new RelayCommand(_ => Undo(), _ => _undoRedo.CanUndo);
         RedoCommand = new RelayCommand(_ => Redo(), _ => _undoRedo.CanRedo);
 
@@ -320,6 +328,72 @@ public class MainViewModel : ObservableObject
             PerformEdit("Font size changed", () => text.FontSize = size);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Ruban Home : groupes « Font » et « Paragraph »
+    // ------------------------------------------------------------------
+
+    /// <summary>Polices proposées dans la liste du ruban (toutes livrées avec Windows).</summary>
+    public IReadOnlyList<string> AvailableFonts { get; } = new[]
+    {
+        "Segoe UI", "Calibri", "Arial", "Verdana", "Tahoma", "Trebuchet MS",
+        "Georgia", "Cambria", "Times New Roman", "Consolas", "Segoe Print"
+    };
+
+    /// <summary>Tailles proposées dans la liste du ruban.</summary>
+    public IReadOnlyList<double> AvailableFontSizes { get; } = new double[]
+    {
+        12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 54, 60, 72, 96
+    };
+
+    /// <summary>Police du texte sélectionné (vide si aucun texte).</summary>
+    public string SelectedFontFamily
+    {
+        get => SelectedElement is TextElement text ? text.FontFamily : string.Empty;
+        set
+        {
+            if (SelectedElement is not TextElement text
+                || string.IsNullOrWhiteSpace(value)
+                || text.FontFamily == value)
+            {
+                return;
+            }
+
+            PerformEdit("Font changed", () => text.FontFamily = value);
+            NotifySelectedElementChanged();
+        }
+    }
+
+    /// <summary>
+    /// Taille affichée dans la liste éditable du ruban.
+    /// Une chaîne plutôt qu'un nombre : vide quand aucun texte n'est
+    /// sélectionné (au lieu d'un « 0 » peu élégant).
+    /// </summary>
+    public string RibbonFontSizeText
+    {
+        get => SelectedElement is TextElement text ? text.FontSize.ToString("0.#") : string.Empty;
+        set
+        {
+            if (double.TryParse(value, out double size))
+            {
+                SelectedFontSize = size;
+                NotifySelectedElementChanged();
+            }
+        }
+    }
+
+    /// <summary>Vrai si le texte sélectionné est en gras (bouton B enfoncé).</summary>
+    public bool IsSelectedBold => SelectedElement is TextElement text
+        && text.FontWeight.Contains("Bold", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Vrai si le texte sélectionné est en italique.</summary>
+    public bool IsSelectedItalic => SelectedElement is TextElement text && text.FontStyle == "Italic";
+
+    /// <summary>Vrai si le texte sélectionné est souligné.</summary>
+    public bool IsSelectedUnderline => SelectedElement is TextElement text && text.TextDecoration == "Underline";
+
+    /// <summary>Alignement du texte sélectionné (« Left », « Center »...).</summary>
+    public string SelectedTextAlignment => SelectedElement is TextElement text ? text.TextAlignment : string.Empty;
 
     /// <summary>Couleur du texte sélectionné (« #RRGGBB »).</summary>
     public string SelectedForeground => SelectedElement is TextElement text ? text.Foreground : "#000000";
@@ -512,6 +586,12 @@ public class MainViewModel : ObservableObject
     public ICommand PasteElementCommand { get; }
     public ICommand SetForegroundCommand { get; }
     public ICommand SetFillCommand { get; }
+    public ICommand ToggleBoldCommand { get; }
+    public ICommand ToggleItalicCommand { get; }
+    public ICommand ToggleUnderlineCommand { get; }
+    public ICommand SetTextAlignmentCommand { get; }
+    public ICommand GrowFontCommand { get; }
+    public ICommand ShrinkFontCommand { get; }
     public ICommand UndoCommand { get; }
     public ICommand RedoCommand { get; }
 
@@ -2136,6 +2216,82 @@ public class MainViewModel : ObservableObject
         PerformEdit("Text color changed", () => text.Foreground = color);
         NotifySelectedElementChanged();
         SetStatus("Text color changed");
+    }
+
+    /// <summary>Active ou désactive le gras du texte sélectionné.</summary>
+    private void ToggleBold()
+    {
+        if (SelectedElement is not TextElement text)
+        {
+            return;
+        }
+
+        string weight = IsSelectedBold ? "Normal" : "Bold";
+        PerformEdit("Bold", () => text.FontWeight = weight);
+        NotifySelectedElementChanged();
+    }
+
+    /// <summary>Active ou désactive l'italique du texte sélectionné.</summary>
+    private void ToggleItalic()
+    {
+        if (SelectedElement is not TextElement text)
+        {
+            return;
+        }
+
+        string style = IsSelectedItalic ? "Normal" : "Italic";
+        PerformEdit("Italic", () => text.FontStyle = style);
+        NotifySelectedElementChanged();
+    }
+
+    /// <summary>Active ou désactive le soulignement du texte sélectionné.</summary>
+    private void ToggleUnderline()
+    {
+        if (SelectedElement is not TextElement text)
+        {
+            return;
+        }
+
+        string decoration = IsSelectedUnderline ? "None" : "Underline";
+        PerformEdit("Underline", () => text.TextDecoration = decoration);
+        NotifySelectedElementChanged();
+    }
+
+    /// <summary>Aligne le texte sélectionné (paramètre = "Left", "Center", "Right" ou "Justify").</summary>
+    private void SetTextAlignment(object? parameter)
+    {
+        if (SelectedElement is not TextElement text
+            || parameter is not string alignment
+            || text.TextAlignment == alignment)
+        {
+            // Même si rien ne change, on rafraîchit : le bouton cliqué
+            // s'était enfoncé tout seul et doit revenir à l'état réel.
+            NotifySelectedElementChanged();
+            return;
+        }
+
+        PerformEdit("Text alignment changed", () => text.TextAlignment = alignment);
+        NotifySelectedElementChanged();
+    }
+
+    /// <summary>
+    /// Agrandit (+1) ou réduit (-1) le texte en passant à la taille
+    /// suivante de la liste, comme les boutons A▲ / A▼ de PowerPoint.
+    /// </summary>
+    private void ChangeFontSize(int direction)
+    {
+        if (SelectedElement is not TextElement text)
+        {
+            return;
+        }
+
+        double current = text.FontSize;
+        double next = direction > 0
+            ? AvailableFontSizes.FirstOrDefault(size => size > current, current + 4)
+            : AvailableFontSizes.LastOrDefault(size => size < current, Math.Max(8, current - 4));
+
+        SelectedFontSize = next;
+        NotifySelectedElementChanged();
     }
 
     /// <summary>Change la couleur de remplissage d'une forme (paramètre = "#RRGGBB").</summary>

@@ -395,11 +395,37 @@ public static class PowerPointImporter
             Text = text,
             FontSize = ReadFontSize(run),
             FontWeight = run?.Bold?.Value == true ? "Bold" : "Normal",
+            FontStyle = run?.Italic?.Value == true ? "Italic" : "Normal",
+            TextDecoration = IsUnderlined(run) ? "Underline" : "None",
+            TextAlignment = ReadAlignment(shape.TextBody),
             Foreground = ReadColor(run) ?? "#1F2937",
             FontFamily = run?.GetFirstChild<A.LatinFont>()?.Typeface?.Value ?? "Segoe UI"
         };
 
         slide.Elements.Add(element);
+    }
+
+    /// <summary>Vrai si le premier morceau de texte est souligné.</summary>
+    private static bool IsUnderlined(A.RunProperties? run)
+    {
+        return run?.Underline is { HasValue: true } underline
+            && underline.Value != A.TextUnderlineValues.None;
+    }
+
+    /// <summary>Alignement du premier paragraphe ("Left" par défaut).</summary>
+    private static string ReadAlignment(P.TextBody? body)
+    {
+        var alignment = body?.GetFirstChild<A.Paragraph>()?.ParagraphProperties?.Alignment;
+        if (alignment is not { HasValue: true })
+        {
+            return "Left";
+        }
+
+        A.TextAlignmentTypeValues value = alignment.Value;
+        if (value == A.TextAlignmentTypeValues.Center) return "Center";
+        if (value == A.TextAlignmentTypeValues.Right) return "Right";
+        if (value == A.TextAlignmentTypeValues.Justified) return "Justify";
+        return "Left";
     }
 
     private static void AddPicture(P.Picture picture, SlidePart slidePart, Slide slide, Placement map)

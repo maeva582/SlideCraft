@@ -11,6 +11,9 @@ public class TextElement : SlideElement
     private string _fontFamily = "Segoe UI";
     private string _foreground = "#1F2937";
     private string _fontWeight = "Normal";
+    private string _fontStyle = "Normal";
+    private string _textDecoration = "None";
+    private string _textAlignment = "Left";
 
     public TextElement()
     {
@@ -52,6 +55,27 @@ public class TextElement : SlideElement
         set => SetProperty(ref _fontWeight, value);
     }
 
+    /// <summary>"Normal" ou "Italic" (converti par WPF).</summary>
+    public string FontStyle
+    {
+        get => _fontStyle;
+        set => SetProperty(ref _fontStyle, value);
+    }
+
+    /// <summary>"None" ou "Underline" (converti par WPF).</summary>
+    public string TextDecoration
+    {
+        get => _textDecoration;
+        set => SetProperty(ref _textDecoration, value);
+    }
+
+    /// <summary>"Left", "Center", "Right" ou "Justify" (converti par WPF).</summary>
+    public string TextAlignment
+    {
+        get => _textAlignment;
+        set => SetProperty(ref _textAlignment, value);
+    }
+
     public override string TypeLabel => "Text";
 
     /// <summary>Copie du bloc de texte (même contenu, même style).</summary>
@@ -63,7 +87,10 @@ public class TextElement : SlideElement
             FontSize = FontSize,
             FontFamily = FontFamily,
             Foreground = Foreground,
-            FontWeight = FontWeight
+            FontWeight = FontWeight,
+            FontStyle = FontStyle,
+            TextDecoration = TextDecoration,
+            TextAlignment = TextAlignment
         };
     }
 }

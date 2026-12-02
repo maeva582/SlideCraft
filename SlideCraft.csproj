@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <RootNamespace>SlideCraft</RootNamespace>
+    <!-- Icône du fichier SlideCraft.exe (explorateur Windows, raccourcis). -->
+    <ApplicationIcon>Resources\SlideCraft.ico</ApplicationIcon>
     <AssemblyName>SlideCraft</AssemblyName>
   </PropertyGroup>
 
@@ -18,6 +20,12 @@
     <!-- Synthèse vocale hors ligne : System.Speech utilise les voix déjà
          installées dans Windows. Aucun accès Internet n'est nécessaire. -->
     <PackageReference Include="System.Speech" Version="9.0.0" />
+  </ItemGroup>
+
+  <!-- La même icône, intégrée comme ressource WPF : les fenêtres l'affichent
+       dans la barre des tâches grâce à Icon="/Resources/SlideCraft.ico". -->
+  <ItemGroup>
+    <Resource Include="Resources\SlideCraft.ico" />
   </ItemGroup>
 
 </Project>

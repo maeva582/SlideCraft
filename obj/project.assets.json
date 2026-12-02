@@ -146,19 +146,21 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\USER\\Downloads\\SlideCraft-source (7)\\slidecraft\\SlideCraft.csproj",
+      "projectUniqueName": "c:\\Users\\USER\\Downloads\\SlideCraft-main\\SlideCraft\\SlideCraft.csproj",
       "projectName": "SlideCraft",
-      "projectPath": "C:\\Users\\USER\\Downloads\\SlideCraft-source (7)\\slidecraft\\SlideCraft.csproj",
+      "projectPath": "c:\\Users\\USER\\Downloads\\SlideCraft-main\\SlideCraft\\SlideCraft.csproj",
       "packagesPath": "C:\\Users\\USER\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\USER\\Downloads\\SlideCraft-source (7)\\slidecraft\\obj\\",
+      "outputPath": "c:\\Users\\USER\\Downloads\\SlideCraft-main\\SlideCraft\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\USER\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\USER\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net11.0-windows"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
