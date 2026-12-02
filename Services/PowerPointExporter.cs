@@ -266,6 +266,16 @@ public static class PowerPointExporter
                 proprietes.Bold = true;
             }
 
+            if (string.Equals(texte.FontStyle, "Italic", StringComparison.OrdinalIgnoreCase))
+            {
+                proprietes.Italic = true;
+            }
+
+            if (string.Equals(texte.TextDecoration, "Underline", StringComparison.OrdinalIgnoreCase))
+            {
+                proprietes.Underline = A.TextUnderlineValues.Single;
+            }
+
             proprietes.Append(new A.SolidFill(
                 new A.RgbColorModelHex { Val = Hex(texte.Foreground) }));
 
@@ -274,7 +284,9 @@ public static class PowerPointExporter
                 proprietes.Append(new A.LatinFont { Typeface = texte.FontFamily });
             }
 
+            // L'alignement se règle sur le paragraphe (pPr doit venir en premier).
             corps.Append(new A.Paragraph(
+                new A.ParagraphProperties { Alignment = Alignement(texte.TextAlignment) },
                 new A.Run(proprietes, new A.Text(ligne))));
         }
 
@@ -511,6 +523,18 @@ public static class PowerPointExporter
     private static int CentiemesDePoint(double taille)
     {
         return (int)Math.Round(Math.Clamp(taille, 1, 400) * 100);
+    }
+
+    /// <summary>Traduit l'alignement SlideCraft en alignement PowerPoint.</summary>
+    private static A.TextAlignmentTypeValues Alignement(string? alignement)
+    {
+        return alignement switch
+        {
+            "Center" => A.TextAlignmentTypeValues.Center,
+            "Right" => A.TextAlignmentTypeValues.Right,
+            "Justify" => A.TextAlignmentTypeValues.Justified,
+            _ => A.TextAlignmentTypeValues.Left
+        };
     }
 
     private static bool EstGras(string? graisse)

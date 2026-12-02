@@ -45,6 +45,7 @@
         <res:IndexPlusOneConverter x:Key="IndexPlusOneConverter" />
         <res:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
         <res:PanelWidthConverter x:Key="PanelWidthConverter" />
+        <res:EqualsParameterConverter x:Key="EqualsParameter" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <!-- Cadre commun à tous les éléments : clic = sélection, cadre bleu si sélectionné -->
@@ -80,6 +81,9 @@
                                FontSize="{Binding FontSize}"
                                FontFamily="{Binding FontFamily}"
                                FontWeight="{Binding FontWeight}"
+                               FontStyle="{Binding FontStyle}"
+                               TextDecorations="{Binding TextDecoration}"
+                               TextAlignment="{Binding TextAlignment}"
                                Foreground="{Binding Foreground}"
                                TextWrapping="Wrap">
                         <TextBlock.Style>
@@ -97,6 +101,9 @@
                              FontSize="{Binding FontSize}"
                              FontFamily="{Binding FontFamily}"
                              FontWeight="{Binding FontWeight}"
+                             FontStyle="{Binding FontStyle}"
+                             TextDecorations="{Binding TextDecoration}"
+                             TextAlignment="{Binding TextAlignment}"
                              Foreground="{Binding Foreground}"
                              Background="Transparent"
                              BorderBrush="{StaticResource AccentBrush}"
@@ -422,66 +429,199 @@
                 <TabItem Header="Home" Style="{StaticResource RibbonTabItemStyle}">
                     <StackPanel Orientation="Horizontal">
 
-                        <StackPanel Margin="6,0">
-                            <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE710;" Content="New Slide"
-                                        Command="{Binding AddSlideCommand}"
-                                        ToolTip="Add a slide after the selected one" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE8C8;" Content="Duplicate"
-                                        Command="{Binding DuplicateSlideCommand}"
-                                        ToolTip="Copy the selected slide right after it" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE74D;" Content="Delete"
-                                        Command="{Binding DeleteSlideCommand}"
-                                        ToolTip="Delete the selected slide (at least one must remain)" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE74A;" Content="Move Up"
-                                        Command="{Binding MoveSlideUpCommand}"
-                                        ToolTip="Move the slide up" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE74B;" Content="Move Down"
-                                        Command="{Binding MoveSlideDownCommand}"
-                                        ToolTip="Move the slide down" />
-                            </StackPanel>
+                        <!-- ===== Groupe Slides : 1 grand bouton + 4 petits ===== -->
+                        <StackPanel Margin="4,0">
+                            <Grid Style="{StaticResource RibbonGroupContentStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE710;" Content="New Slide"
+                                            Command="{Binding AddSlideCommand}"
+                                            ToolTip="Add a slide after the selected one" />
+                                    <StackPanel VerticalAlignment="Center" Margin="2,0,0,0">
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE8C8;" Content="Duplicate"
+                                                Command="{Binding DuplicateSlideCommand}"
+                                                ToolTip="Copy the selected slide right after it" />
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE74D;" Content="Delete"
+                                                Command="{Binding DeleteSlideCommand}"
+                                                ToolTip="Delete the selected slide (at least one must remain)" />
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE74A;" Content="Move Up"
+                                                Command="{Binding MoveSlideUpCommand}"
+                                                ToolTip="Move the slide up" />
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE74B;" Content="Move Down"
+                                                Command="{Binding MoveSlideDownCommand}"
+                                                ToolTip="Move the slide down" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
                             <TextBlock Text="Slides" Style="{StaticResource GroupCaptionStyle}" />
                         </StackPanel>
 
                         <Rectangle Style="{StaticResource GroupSeparatorStyle}" />
 
-                        <StackPanel Margin="6,0">
-                            <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE77F;" Content="Paste"
-                                        Command="{Binding PasteElementCommand}"
-                                        ToolTip="Paste a copy of the copied element" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE8C8;" Content="Copy"
-                                        Command="{Binding CopyElementCommand}"
-                                        ToolTip="Copy the selected element" />
-                            </StackPanel>
+                        <!-- ===== Groupe Clipboard ===== -->
+                        <StackPanel Margin="4,0">
+                            <Grid Style="{StaticResource RibbonGroupContentStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE77F;" Content="Paste"
+                                            Command="{Binding PasteElementCommand}"
+                                            ToolTip="Paste a copy of the copied element" />
+                                    <StackPanel VerticalAlignment="Center" Margin="2,0,0,0">
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE8C8;" Content="Copy"
+                                                Command="{Binding CopyElementCommand}"
+                                                ToolTip="Copy the selected element" />
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE74D;" Content="Delete"
+                                                Command="{Binding DeleteElementCommand}"
+                                                ToolTip="Delete the selected element (Del)" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
                             <TextBlock Text="Clipboard" Style="{StaticResource GroupCaptionStyle}" />
                         </StackPanel>
 
                         <Rectangle Style="{StaticResource GroupSeparatorStyle}" />
 
-                        <StackPanel Margin="6,0">
-                            <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE7A7;" Content="Undo"
-                                        Command="{Binding UndoCommand}"
-                                        ToolTip="Undo the last action (Ctrl+Z)" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE7A6;" Content="Redo"
-                                        Command="{Binding RedoCommand}"
-                                        ToolTip="Redo the undone action (Ctrl+Y)" />
-                            </StackPanel>
-                            <TextBlock Text="Editing" Style="{StaticResource GroupCaptionStyle}" />
+                        <!-- ===== Groupe Font : actif seulement quand un texte est sélectionné ===== -->
+                        <StackPanel Margin="4,0">
+                            <Grid Style="{StaticResource RibbonGroupContentStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <!-- Ligne 1 : police, taille, agrandir, réduire -->
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox Width="150" Height="24"
+                                                  ItemsSource="{Binding AvailableFonts}"
+                                                  SelectedItem="{Binding SelectedFontFamily, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsTextElementSelected}"
+                                                  VerticalContentAlignment="Center"
+                                                  ToolTip="Font">
+                                            <!-- Chaque police est écrite dans sa propre police. -->
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="13" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <!-- Delay=600 : on attend que l'utilisateur ait fini de taper
+                                             « 24 » avant d'appliquer (sinon « 2 » serait appliqué d'abord). -->
+                                        <ComboBox Width="58" Height="24" Margin="4,0,0,0"
+                                                  IsEditable="True"
+                                                  ItemsSource="{Binding AvailableFontSizes}"
+                                                  Text="{Binding RibbonFontSizeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=600}"
+                                                  IsEnabled="{Binding IsTextElementSelected}"
+                                                  VerticalContentAlignment="Center"
+                                                  ToolTip="Font size" />
+                                        <Button Style="{StaticResource RibbonIconButtonStyle}" Margin="4,0,0,0"
+                                                FontFamily="Segoe MDL2 Assets" Content="&#xE8E8;"
+                                                Command="{Binding GrowFontCommand}"
+                                                ToolTip="Increase font size" />
+                                        <Button Style="{StaticResource RibbonIconButtonStyle}"
+                                                FontFamily="Segoe MDL2 Assets" Content="&#xE8E7;"
+                                                Command="{Binding ShrinkFontCommand}"
+                                                ToolTip="Decrease font size" />
+                                    </StackPanel>
+                                    <!-- Ligne 2 : gras, italique, souligné -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                      IsChecked="{Binding IsSelectedBold, Mode=OneWay}"
+                                                      Command="{Binding ToggleBoldCommand}"
+                                                      ToolTip="Bold">
+                                            <TextBlock Text="B" FontWeight="Bold" FontFamily="Georgia" FontSize="14" />
+                                        </ToggleButton>
+                                        <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                      IsChecked="{Binding IsSelectedItalic, Mode=OneWay}"
+                                                      Command="{Binding ToggleItalicCommand}"
+                                                      ToolTip="Italic">
+                                            <TextBlock Text="I" FontStyle="Italic" FontFamily="Georgia" FontSize="14" />
+                                        </ToggleButton>
+                                        <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                      IsChecked="{Binding IsSelectedUnderline, Mode=OneWay}"
+                                                      Command="{Binding ToggleUnderlineCommand}"
+                                                      ToolTip="Underline">
+                                            <TextBlock Text="U" TextDecorations="Underline" FontFamily="Georgia" FontSize="14" />
+                                        </ToggleButton>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Font" Style="{StaticResource GroupCaptionStyle}" />
                         </StackPanel>
 
                         <Rectangle Style="{StaticResource GroupSeparatorStyle}" />
 
-                        <StackPanel Margin="6,0">
-                            <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE71E;" Content="Zoom In"
-                                        Command="{Binding ZoomInCommand}"
-                                        ToolTip="Zoom in" />
-                                <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE71F;" Content="Zoom Out"
-                                        Command="{Binding ZoomOutCommand}"
-                                        ToolTip="Zoom out" />
-                            </StackPanel>
+                        <!-- ===== Groupe Paragraph : les 4 alignements ===== -->
+                        <StackPanel Margin="4,0">
+                            <Grid Style="{StaticResource RibbonGroupContentStyle}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                  IsChecked="{Binding SelectedTextAlignment, Mode=OneWay,
+                                                              Converter={StaticResource EqualsParameter}, ConverterParameter=Left}"
+                                                  Command="{Binding SetTextAlignmentCommand}" CommandParameter="Left"
+                                                  ToolTip="Align left">
+                                        <Path Data="M0,1 H14 M0,5 H9 M0,9 H14 M0,13 H9" Stroke="{StaticResource TextBrush}" StrokeThickness="1.5" />
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                  IsChecked="{Binding SelectedTextAlignment, Mode=OneWay,
+                                                              Converter={StaticResource EqualsParameter}, ConverterParameter=Center}"
+                                                  Command="{Binding SetTextAlignmentCommand}" CommandParameter="Center"
+                                                  ToolTip="Center">
+                                        <Path Data="M0,1 H14 M2.5,5 H11.5 M0,9 H14 M2.5,13 H11.5" Stroke="{StaticResource TextBrush}" StrokeThickness="1.5" />
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                  IsChecked="{Binding SelectedTextAlignment, Mode=OneWay,
+                                                              Converter={StaticResource EqualsParameter}, ConverterParameter=Right}"
+                                                  Command="{Binding SetTextAlignmentCommand}" CommandParameter="Right"
+                                                  ToolTip="Align right">
+                                        <Path Data="M0,1 H14 M5,5 H14 M0,9 H14 M5,13 H14" Stroke="{StaticResource TextBrush}" StrokeThickness="1.5" />
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource RibbonIconToggleStyle}"
+                                                  IsChecked="{Binding SelectedTextAlignment, Mode=OneWay,
+                                                              Converter={StaticResource EqualsParameter}, ConverterParameter=Justify}"
+                                                  Command="{Binding SetTextAlignmentCommand}" CommandParameter="Justify"
+                                                  ToolTip="Justify">
+                                        <Path Data="M0,1 H14 M0,5 H14 M0,9 H14 M0,13 H14" Stroke="{StaticResource TextBrush}" StrokeThickness="1.5" />
+                                    </ToggleButton>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Paragraph" Style="{StaticResource GroupCaptionStyle}" />
+                        </StackPanel>
+
+                        <Rectangle Style="{StaticResource GroupSeparatorStyle}" />
+
+                        <!-- ===== Groupe Insert : raccourcis vers l'onglet Insert ===== -->
+                        <StackPanel Margin="4,0">
+                            <Grid Style="{StaticResource RibbonGroupContentStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource RibbonButtonStyle}" Tag="&#xE8D2;" Content="Text Box"
+                                            Command="{Binding InsertTextCommand}"
+                                            ToolTip="Insert a text box" />
+                                    <StackPanel VerticalAlignment="Center" Margin="2,0,0,0">
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xEB9F;" Content="Picture"
+                                                Command="{Binding InsertImageCommand}"
+                                                ToolTip="Insert a picture" />
+                                        <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE739;" Content="Shape"
+                                                Command="{Binding InsertShapeCommand}"
+                                                ToolTip="Insert a shape" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Insert" Style="{StaticResource GroupCaptionStyle}" />
+                        </StackPanel>
+
+                        <Rectangle Style="{StaticResource GroupSeparatorStyle}" />
+
+                        <!-- ===== Groupe Zoom ===== -->
+                        <StackPanel Margin="4,0">
+                            <Grid Style="{StaticResource RibbonGroupContentStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE71E;" Content="Zoom In"
+                                            Command="{Binding ZoomInCommand}"
+                                            ToolTip="Zoom in" />
+                                    <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE71F;" Content="Zoom Out"
+                                            Command="{Binding ZoomOutCommand}"
+                                            ToolTip="Zoom out" />
+                                    <Button Style="{StaticResource RibbonSmallButtonStyle}" Tag="&#xE9A6;" Content="100 %"
+                                            Command="{Binding ResetZoomCommand}"
+                                            ToolTip="Back to 100 %" />
+                                </StackPanel>
+                            </Grid>
                             <TextBlock Text="Zoom" Style="{StaticResource GroupCaptionStyle}" />
                         </StackPanel>
                     </StackPanel>
