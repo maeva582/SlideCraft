@@ -51,6 +51,76 @@ public partial class MainWindow : Window
             new ReviewService());
 
         DataContext = _viewModel;
+
+        // L'écran peut être plus petit que la fenêtre prévue (par exemple un
+        // portable avec une mise à l'échelle de 150 %) : on l'adapte.
+        FitWindowToScreen();
+        StateChanged += MainWindow_StateChanged;
+
+        // Au premier affichage, la diapositive remplit la zone de travail.
+        Loaded += (_, _) => FitSlideToWindow();
+    }
+
+    // ------------------------------------------------------------------
+    // Taille de la fenêtre et zoom « ajuster à la fenêtre »
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Réduit la fenêtre si elle dépasse la zone utile de l'écran
+    /// (l'écran moins la barre des tâches), puis la recentre.
+    /// </summary>
+    private void FitWindowToScreen()
+    {
+        Rect workArea = SystemParameters.WorkArea;
+
+        Width = Math.Min(Width, workArea.Width);
+        Height = Math.Min(Height, workArea.Height);
+        MinWidth = Math.Min(MinWidth, workArea.Width);
+        MinHeight = Math.Min(MinHeight, workArea.Height);
+
+        // Une fenêtre agrandie ne doit pas passer sous la barre des tâches.
+        MaxHeight = SystemParameters.MaximizedPrimaryScreenHeight;
+    }
+
+    /// <summary>
+    /// Une fenêtre sans bordure Windows (WindowStyle="None") déborde de
+    /// quelques pixels de l'écran quand elle est agrandie : on compense
+    /// avec une marge, sinon les bords de l'interface seraient coupés.
+    /// </summary>
+    private void MainWindow_StateChanged(object? sender, EventArgs e)
+    {
+        RootGrid.Margin = WindowState == WindowState.Maximized
+            ? new Thickness(7)
+            : new Thickness(0);
+
+        // La zone de travail a changé de taille : on réajuste la diapositive.
+        Dispatcher.BeginInvoke(new Action(FitSlideToWindow), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Bouton « ajuster » de la barre d'état.</summary>
+    private void FitButton_Click(object sender, RoutedEventArgs e)
+    {
+        FitSlideToWindow();
+    }
+
+    /// <summary>
+    /// Choisit le zoom qui fait tenir toute la diapositive (960 x 540)
+    /// dans la zone de travail visible, comme le bouton « Ajuster » de PowerPoint.
+    /// </summary>
+    private void FitSlideToWindow()
+    {
+        // 36 px de marge de chaque côté autour de la diapositive (Grid Margin="36").
+        const double margin = 2 * 36 + 8;
+
+        double width = SlideScroller.ActualWidth - margin;
+        double height = SlideScroller.ActualHeight - margin;
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        double zoom = Math.Min(width / 960.0, height / 540.0) * 100;
+        _viewModel.Zoom = Math.Floor(zoom);
     }
 
     // ------------------------------------------------------------------

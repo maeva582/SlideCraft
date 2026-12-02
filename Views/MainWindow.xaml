@@ -282,7 +282,9 @@
             </Grid>
         </DataTemplate>
 
-        <!-- Une ligne de la liste de miniatures -->
+        <!-- Une ligne de la liste de miniatures, comme PowerPoint :
+             numéro à gauche, diapositive à droite ; la diapositive
+             sélectionnée reçoit un cadre de couleur. -->
         <DataTemplate x:Key="ThumbnailTemplate">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -290,7 +292,8 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem},
+                <TextBlock x:Name="Number"
+                           Text="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem},
                                    Path=(ItemsControl.AlternationIndex),
                                    Converter={StaticResource IndexPlusOneConverter}}"
                            FontSize="11"
@@ -299,20 +302,38 @@
                            VerticalAlignment="Top"
                            Margin="0,2,0,0" />
 
-                <Border Grid.Column="1"
-                        Background="White"
-                        BorderBrush="{StaticResource BorderBrush}"
-                        BorderThickness="1">
-                    <Viewbox Stretch="Uniform">
-                        <ContentPresenter Content="{Binding}"
-                                          ContentTemplate="{StaticResource SlideSurfaceTemplate}" />
-                    </Viewbox>
+                <!-- Cadre extérieur : transparent, gris au survol, couleur si sélectionné -->
+                <Border x:Name="Frame"
+                        Grid.Column="1"
+                        BorderBrush="Transparent"
+                        BorderThickness="2"
+                        CornerRadius="3"
+                        Padding="1">
+                    <Border Background="White"
+                            BorderBrush="#D1D5DB"
+                            BorderThickness="1">
+                        <Viewbox Stretch="Uniform">
+                            <ContentPresenter Content="{Binding}"
+                                              ContentTemplate="{StaticResource SlideSurfaceTemplate}" />
+                        </Viewbox>
+                    </Border>
                 </Border>
             </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="#C4C8D2" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter TargetName="Number" Property="Foreground" Value="{StaticResource AccentBrush}" />
+                    <Setter TargetName="Number" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 
-    <Grid>
+    <!-- RootGrid : nommé pour corriger la marge quand la fenêtre est agrandie. -->
+    <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="36" />
             <RowDefinition Height="Auto" />
@@ -1157,8 +1178,8 @@
 
             <!-- ==== Miniatures ==== -->
             <Border Grid.Column="0"
-                    Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
+                    Background="{StaticResource AppBackgroundBrush}"
+                    BorderBrush="#D8DBE3"
                     BorderThickness="0,0,1,0"
                     Visibility="{Binding ShowThumbnails, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
@@ -1180,7 +1201,9 @@
 
             <!-- ==== Zone de travail (diapositive + zoom) ==== -->
             <Grid Grid.Column="1" Background="{StaticResource AppBackgroundBrush}">
-                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                <!-- SlideScroller : nommé pour calculer le zoom « ajuster à la fenêtre ». -->
+                <ScrollViewer x:Name="SlideScroller"
+                              HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto"
                               Padding="0">
                     <Grid Margin="36">
@@ -1414,44 +1437,70 @@
         </Border>
 
         <!-- ============================================================
-             5. BARRE D'ÉTAT
+             5. BARRE D'ÉTAT (style PowerPoint)
+             Gauche : numéro de diapositive + message.
+             Droite : notes, diaporama, zoom et « ajuster à la fenêtre ».
              ============================================================ -->
         <Border Grid.Row="4"
-                Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource BorderBrush}"
+                Background="{StaticResource AppBackgroundBrush}"
+                BorderBrush="#D8DBE3"
                 BorderThickness="0,1,0,0">
-            <Grid Margin="14,0">
+            <Grid Margin="12,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource MutedTextBrush}">
+                <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextBrush}">
                     <Run Text="Slide " />
                     <Run Text="{Binding CurrentSlideNumber, Mode=OneWay}" />
-                    <Run Text=" / " />
+                    <Run Text=" of " />
                     <Run Text="{Binding SlideCount, Mode=OneWay}" />
                 </TextBlock>
 
                 <TextBlock Grid.Column="1"
                            Text="{Binding StatusMessage}"
-                           FontSize="11"
+                           FontSize="12"
                            Foreground="{StaticResource MutedTextBrush}"
+                           TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center"
-                           Margin="24,0,0,0" />
+                           Margin="20,0,12,0" />
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding ZoomLabel}"
-                               FontSize="11"
-                               Foreground="{StaticResource MutedTextBrush}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,8,0" />
-                    <Slider Width="130"
+                    <!-- Afficher / masquer les notes (même réglage que l'onglet View) -->
+                    <ToggleButton Style="{StaticResource StatusBarToggleStyle}"
+                                  IsChecked="{Binding ShowNotesPanel, Mode=TwoWay}"
+                                  Tag="&#xE70B;" Content="Notes"
+                                  ToolTip="Show or hide the notes panel" />
+
+                    <Rectangle Width="1" Height="14" Fill="#C9CDD6" Margin="8,0" />
+
+                    <Button Style="{StaticResource StatusBarButtonStyle}"
+                            Tag="&#xE768;" Content="Slide Show"
+                            Command="{Binding StartSlideShowCommand}"
+                            ToolTip="Start the slide show (F5)" />
+
+                    <Rectangle Width="1" Height="14" Fill="#C9CDD6" Margin="8,0" />
+
+                    <!-- Zoom : −  [curseur]  +  72 %  [ajuster] -->
+                    <Button Style="{StaticResource StatusBarButtonStyle}" Tag="&#xE738;"
+                            Command="{Binding ZoomOutCommand}" ToolTip="Zoom out" />
+                    <Slider Width="110"
                             Minimum="25" Maximum="200"
                             Value="{Binding Zoom, Mode=TwoWay}"
                             SmallChange="5" LargeChange="25"
+                            IsMoveToPointEnabled="True"
+                            Focusable="False"
                             VerticalAlignment="Center" />
+                    <Button Style="{StaticResource StatusBarButtonStyle}" Tag="&#xE710;"
+                            Command="{Binding ZoomInCommand}" ToolTip="Zoom in" />
+                    <Button Style="{StaticResource StatusBarButtonStyle}"
+                            Content="{Binding ZoomLabel}" MinWidth="48"
+                            Command="{Binding ResetZoomCommand}" ToolTip="Back to 100 %" />
+                    <Button Style="{StaticResource StatusBarButtonStyle}" Tag="&#xE9A6;"
+                            Click="FitButton_Click"
+                            ToolTip="Fit slide to window" />
                 </StackPanel>
             </Grid>
         </Border>
