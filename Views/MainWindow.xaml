@@ -5,6 +5,7 @@
         xmlns:models="clr-namespace:SlideCraft.Models"
         xmlns:res="clr-namespace:SlideCraft.Resources"
         Title="SlideCraft"
+        Icon="/Resources/SlideCraft.ico"
         Width="1400" Height="860"
         MinWidth="1050" MinHeight="640"
         WindowStartupLocation="CenterScreen"

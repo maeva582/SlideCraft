@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SlideCraft")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+74a11e819e54f805e2fe76058244036dc0453e9d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e8a49028ced7af668a65f528c11d874bb08f7039")]
 [assembly: System.Reflection.AssemblyProductAttribute("SlideCraft")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SlideCraft")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

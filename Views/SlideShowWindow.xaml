@@ -4,6 +4,7 @@
         xmlns:models="clr-namespace:SlideCraft.Models"
         xmlns:conv="clr-namespace:SlideCraft.Resources"
         Title="SlideCraft - Slide Show"
+        Icon="/Resources/SlideCraft.ico"
         Background="Black"
         WindowStyle="None"
         ResizeMode="NoResize"
