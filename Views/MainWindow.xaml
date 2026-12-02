@@ -320,40 +320,58 @@
         <!-- ============================================================
              1. BARRE DE TITRE PERSONNALISÉE
              ============================================================ -->
+        <!-- Barre de titre colorée, comme PowerPoint :
+             logo + barre d'accès rapide à gauche, nom du fichier au centre,
+             boutons de la fenêtre à droite. -->
         <Border Grid.Row="0"
-                Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="0,0,0,1"
+                Background="{StaticResource AccentBrush}"
                 MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
+                <!-- Gauche : logo + accès rapide -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource AccentBrush}">
-                        <TextBlock Text="S" Foreground="White" FontSize="13" FontWeight="Bold"
+                    <Border Width="22" Height="22" CornerRadius="5" Background="White">
+                        <TextBlock Text="S" Foreground="{StaticResource AccentBrush}" FontSize="13" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="SlideCraft" FontSize="13" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextBrush}"
-                               VerticalAlignment="Center" Margin="8,0,0,0" />
-                    <Rectangle Width="1" Height="14" Fill="{StaticResource BorderBrush}" Margin="12,0" />
-                    <TextBlock Text="{Binding DocumentTitle}"
-                               FontSize="12"
-                               Foreground="{StaticResource MutedTextBrush}"
-                               VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                        <Button Style="{StaticResource QuickAccessButtonStyle}" Tag="&#xE74E;"
+                                Command="{Binding SavePresentationCommand}"
+                                ToolTip="Save (Ctrl+S)" />
+                        <Button Style="{StaticResource QuickAccessButtonStyle}" Tag="&#xE7A7;"
+                                Command="{Binding UndoCommand}"
+                                ToolTip="Undo (Ctrl+Z)" />
+                        <Button Style="{StaticResource QuickAccessButtonStyle}" Tag="&#xE7A6;"
+                                Command="{Binding RedoCommand}"
+                                ToolTip="Redo (Ctrl+Y)" />
+                    </StackPanel>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <!-- Centre : nom du fichier — état de l'enregistrement -->
+                <TextBlock Grid.Column="1"
+                           FontSize="12"
+                           Foreground="White"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False">
+                    <Run Text="{Binding DocumentTitle, Mode=OneWay}" />
+                    <Run Text="  —  " Foreground="#C7D2FE" />
+                    <Run Text="{Binding DocumentState, Mode=OneWay}" Foreground="#C7D2FE" />
+                </TextBlock>
+
+                <!-- Droite : boutons de la fenêtre -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource CaptionButtonStyle}"
                             Content="&#xE921;" ToolTip="Minimize"
                             Click="MinimizeButton_Click" />
                     <Button Style="{StaticResource CaptionButtonStyle}"
                             Content="&#xE922;" ToolTip="Maximize"
                             Click="MaximizeButton_Click" />
-                    <Button Style="{StaticResource CaptionButtonStyle}"
+                    <Button Style="{StaticResource CloseCaptionButtonStyle}"
                             Content="&#xE8BB;" ToolTip="Close"
                             Click="CloseButton_Click" />
                 </StackPanel>
@@ -373,11 +391,28 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+            <!-- Bande colorée derrière le bouton File et les onglets
+                 (35 px = hauteur de la rangée d'onglets). -->
+            <Border Grid.ColumnSpan="2" Height="35" VerticalAlignment="Top"
+                    Background="{StaticResource AccentBrush}" />
+
             <Button Content="File"
                     Style="{StaticResource FileTabStyle}"
                     Command="{Binding OpenBackstageCommand}"
                     VerticalAlignment="Top"
                     ToolTip="New, open, save, export and close" />
+
+            <!-- Bouton Present, posé à droite de la bande des onglets.
+                 Panel.ZIndex le place au-dessus du TabControl. -->
+            <Button Grid.Column="1"
+                    Panel.ZIndex="1"
+                    Content="Present"
+                    Style="{StaticResource PresentButtonStyle}"
+                    Command="{Binding StartSlideShowCommand}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,5,12,0"
+                    ToolTip="Start the slide show from the beginning (F5)" />
 
             <TabControl Grid.Column="1"
                         Style="{StaticResource RibbonTabControlStyle}"

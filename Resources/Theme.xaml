@@ -15,6 +15,11 @@
     <SolidColorBrush x:Key="BorderBrush" Color="#E5E7EB" />
     <SolidColorBrush x:Key="HoverBrush" Color="#F1F3FA" />
 
+    <!-- Couleurs ajoutées pour l'interface « ruban classique » -->
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="#3730A3" />
+    <SolidColorBrush x:Key="RibbonBackgroundBrush" Color="#F8F9FB" />
+    <SolidColorBrush x:Key="OnAccentHoverBrush" Color="#33FFFFFF" />
+
     <!-- ============================================================
          BOUTONS DU RUBAN
          Chaque bouton affiche une icône (police Segoe MDL2 Assets) et
@@ -145,25 +150,28 @@
     <!-- ============================================================
          ONGLETS DU RUBAN
          ============================================================ -->
+    <!-- Onglets blancs posés sur la bande de couleur ; l'onglet
+         sélectionné devient une « languette » claire collée au ruban. -->
     <Style x:Key="RibbonTabItemStyle" TargetType="TabItem">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="Root"
                             Background="Transparent"
-                            Padding="18,10"
-                            BorderThickness="0,0,0,2"
-                            BorderBrush="Transparent">
+                            CornerRadius="4,4,0,0"
+                            Padding="16,7"
+                            Margin="1,0">
                         <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource HoverBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource OnAccentHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource RibbonBackgroundBrush}" />
                             <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -173,19 +181,21 @@
         </Setter>
     </Style>
 
+    <!-- En haut : la bande colorée avec les onglets.
+         En dessous : le ruban clair qui affiche le contenu de l'onglet. -->
     <Style x:Key="RibbonTabControlStyle" TargetType="TabControl">
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="Background" Value="{StaticResource RibbonBackgroundBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabControl">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Background="{StaticResource SurfaceBrush}">
-                            <TabPanel IsItemsHost="True" Margin="6,0,0,0" />
+                        <Border DockPanel.Dock="Top" Background="{StaticResource AccentBrush}">
+                            <TabPanel IsItemsHost="True" Margin="2,4,0,0" />
                         </Border>
-                        <Border Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="0,1,0,1"
-                                Padding="6,3">
+                        <Border Background="{StaticResource RibbonBackgroundBrush}"
+                                BorderBrush="#D8DBE3"
+                                BorderThickness="0,0,0,1"
+                                Padding="6,4">
                             <ContentPresenter ContentSource="SelectedContent" />
                         </Border>
                     </DockPanel>
@@ -196,13 +206,14 @@
 
     <!-- ============================================================
          BOUTONS DE LA BARRE DE TITRE (réduire / agrandir / fermer)
+         La barre de titre est maintenant colorée : icônes blanches.
          ============================================================ -->
     <Style x:Key="CaptionButtonStyle" TargetType="Button">
         <Setter Property="Width" Value="46" />
-        <Setter Property="Height" Value="34" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
         <Setter Property="FontSize" Value="10" />
-        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+        <Setter Property="Foreground" Value="White" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
@@ -213,7 +224,91 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#E8EAF2" />
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource OnAccentHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Bouton Fermer : fond rouge au survol, comme dans Windows. -->
+    <Style x:Key="CloseCaptionButtonStyle" TargetType="Button" BasedOn="{StaticResource CaptionButtonStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="#E81123" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Barre d'accès rapide (Enregistrer, Annuler, Rétablir) dans la barre de titre.
+         Tag = icône Segoe MDL2 Assets. -->
+    <Style x:Key="QuickAccessButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Margin" Value="1,0" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="4">
+                        <TextBlock Text="{TemplateBinding Tag}"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="13"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource OnAccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Bouton « Present » à droite de la bande des onglets. -->
+    <Style x:Key="PresentButtonStyle" TargetType="Button">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            Background="Transparent"
+                            BorderBrush="#99FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                       VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource OnAccentHoverBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -340,12 +435,13 @@
          de la page File (icône dans Tag, texte dans Content).
          ============================================================ -->
     <Style x:Key="FileTabStyle" TargetType="Button">
-        <Setter Property="Height" Value="38" />
-        <Setter Property="Padding" Value="26,0" />
+        <Setter Property="Height" Value="31" />
+        <Setter Property="Margin" Value="6,4,0,0" />
+        <Setter Property="Padding" Value="20,0" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Background" Value="{StaticResource AccentDarkBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
@@ -359,10 +455,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#4338CA" />
+                            <Setter TargetName="Root" Property="Background" Value="#312E81" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#3730A3" />
+                            <Setter TargetName="Root" Property="Background" Value="#1E1B4B" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
